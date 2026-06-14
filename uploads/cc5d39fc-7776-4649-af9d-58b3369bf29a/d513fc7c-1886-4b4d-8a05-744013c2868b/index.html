@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OIA中的旧约叙事与人物查考</title>
+    <style>
+      :root {
+        --paper: #f5f1e8;
+        --surface: #ffffff;
+        --soft: #fbf8f1;
+        --ink: #1f2430;
+        --muted: #5d6674;
+        --line: #d9d2c4;
+        --accent: #1f6a60;
+        --accent-soft: #e4f0ed;
+        --rust: #8a4b36;
+        --blue: #516c91;
+        --shadow: 0 12px 32px rgba(31, 36, 48, 0.08);
+        color-scheme: light;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family:
+          "Noto Sans SC",
+          "Microsoft YaHei",
+          "PingFang SC",
+          system-ui,
+          sans-serif;
+        line-height: 1.65;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      button,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 34px 0 56px;
+      }
+
+      .heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .kicker {
+        margin: 0 0 10px;
+        color: var(--accent);
+        font-size: 0.94rem;
+        font-weight: 800;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 0;
+        font-size: clamp(2rem, 4vw, 3.15rem);
+        line-height: 1.1;
+        letter-spacing: 0;
+      }
+
+      .subtitle {
+        max-width: 720px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 1.02rem;
+      }
+
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        color: var(--ink);
+        background: var(--surface);
+        box-shadow: 0 1px 0 rgba(31, 36, 48, 0.04);
+      }
+
+      .icon-button svg,
+      .copy-button svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex: 0 0 auto;
+      }
+
+      .top-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        padding: 24px 0 8px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .top-block h2 {
+        margin-bottom: 12px;
+        font-size: 1rem;
+        letter-spacing: 0;
+      }
+
+      .top-block ol,
+      .top-block ul {
+        margin: 0;
+        padding-left: 20px;
+        color: #36404c;
+      }
+
+      .top-block li + li {
+        margin-top: 8px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 32px;
+        padding-top: 28px;
+      }
+
+      .passages {
+        position: sticky;
+        top: 24px;
+        align-self: start;
+      }
+
+      .passages h2 {
+        margin-bottom: 12px;
+        font-size: 1rem;
+      }
+
+      .passage-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .passage-button {
+        display: grid;
+        width: 100%;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        text-align: left;
+        background: var(--surface);
+        box-shadow: 0 8px 24px rgba(31, 36, 48, 0.05);
+      }
+
+      .passage-button[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: 0 12px 28px rgba(31, 106, 96, 0.12);
+      }
+
+      .thumb,
+      .focus-art {
+        overflow: hidden;
+        border-radius: 7px;
+        background: #ddd7cb;
+      }
+
+      .thumb {
+        aspect-ratio: 16 / 9;
+      }
+
+      .passage-title {
+        display: block;
+        margin-bottom: 3px;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+
+      .passage-range {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .content {
+        min-width: 0;
+      }
+
+      .focus {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+        align-items: end;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .focus-range {
+        margin-bottom: 10px;
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .focus h2 {
+        margin-bottom: 0;
+        font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      .focus-art {
+        aspect-ratio: 16 / 9;
+        box-shadow: var(--shadow);
+      }
+
+      .steps {
+        display: grid;
+        gap: 32px;
+        padding-top: 28px;
+      }
+
+      .step {
+        display: grid;
+        gap: 16px;
+      }
+
+      .step-head {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+
+      .step-index {
+        display: grid;
+        width: 56px;
+        height: 56px;
+        place-items: center;
+        border-radius: 8px;
+        color: #fff;
+        background: var(--rust);
+        font-size: 1.1rem;
+        font-weight: 900;
+      }
+
+      .step[data-step="interpretation"] .step-index {
+        background: var(--blue);
+      }
+
+      .step[data-step="application"] .step-index {
+        background: var(--accent);
+      }
+
+      .step h3 {
+        margin-bottom: 4px;
+        font-size: 1.28rem;
+        line-height: 1.25;
+      }
+
+      .step-lead {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .step-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+        gap: 20px;
+      }
+
+      .prompt-panel,
+      .response-panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 10px 28px rgba(31, 36, 48, 0.05);
+      }
+
+      .prompt-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--soft);
+      }
+
+      .prompt-head strong {
+        font-size: 0.95rem;
+      }
+
+      .copy-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        color: var(--ink);
+        background: #fffdf8;
+      }
+
+      .prompt-text {
+        margin: 0;
+        padding: 14px;
+        color: #22303d;
+        white-space: pre-wrap;
+        font-family:
+          "Cascadia Mono",
+          "SFMono-Regular",
+          Consolas,
+          monospace;
+        font-size: 0.92rem;
+        line-height: 1.72;
+      }
+
+      .response-panel {
+        padding: 16px;
+      }
+
+      .response-panel h4 {
+        margin-bottom: 10px;
+        font-size: 1rem;
+      }
+
+      .question-list {
+        margin: 0 0 14px;
+        padding-left: 20px;
+        color: #35404c;
+      }
+
+      .question-list li + li {
+        margin-top: 7px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field label {
+        color: #344051;
+        font-size: 0.92rem;
+        font-weight: 800;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 180px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--ink);
+        background: #fffdf8;
+        resize: vertical;
+      }
+
+      textarea:focus {
+        outline: 2px solid rgba(31, 106, 96, 0.16);
+        border-color: var(--accent);
+      }
+
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 20;
+        max-width: min(320px, calc(100% - 36px));
+        padding: 11px 14px;
+        border-radius: 7px;
+        color: #fff;
+        background: #1b2430;
+        box-shadow: 0 12px 30px rgba(31, 36, 48, 0.24);
+        opacity: 0;
+        transform: translateY(12px);
+        pointer-events: none;
+        transition:
+          opacity 180ms ease,
+          transform 180ms ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 980px) {
+        .top-grid,
+        .layout,
+        .focus,
+        .step-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .passages {
+          position: static;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 20px, 1180px);
+          padding-top: 22px;
+        }
+
+        .heading {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .step-head {
+          grid-template-columns: 1fr;
+        }
+
+        .step-index {
+          width: 48px;
+          height: 48px;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .icon-button,
+        .copy-button,
+        .toast,
+        .passages {
+          display: none !important;
+        }
+
+        .page {
+          width: 100%;
+          padding: 0;
+        }
+
+        .heading,
+        .top-grid,
+        .focus {
+          border-color: #bbb;
+        }
+
+        .prompt-panel,
+        .response-panel {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="heading">
+        <div>
+          <p class="kicker">Observation · Interpretation · Application</p>
+          <h1>OIA中的旧约叙事与人物查考</h1>
+          <p class="subtitle">从文本出发，先观察，再解释，最后把经文带回真实处境。</p>
+        </div>
+        <button class="icon-button" id="printPage" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9V2h12v7" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <path d="M6 14h12v8H6z" />
+          </svg>
+          打印
+        </button>
+      </header>
+
+      <section class="top-grid" aria-label="课堂安排">
+        <section class="top-block" aria-labelledby="rhythmTitle">
+          <h2 id="rhythmTitle">课堂节奏</h2>
+          <ol>
+            <li>通读经文三遍，先标记重复、对比、冲突和转折。</li>
+            <li>只做观察，不急着给人物下结论。</li>
+            <li>使用提示词整理线索，再回到经文核对。</li>
+            <li>把历史处境和叙事张力写清楚。</li>
+            <li>把经文带回自己的现实处境，写下回应。</li>
+          </ol>
+        </section>
+
+        <section class="top-block" aria-labelledby="disciplineTitle">
+          <h2 id="disciplineTitle">查经纪律</h2>
+          <ul>
+            <li>不先看注释书，让经文本身先说话。</li>
+            <li>每个判断都尽量指出对应的经文依据。</li>
+            <li>拒绝把人物写成扁平的好人或坏人。</li>
+            <li>LLM 只负责整理、追问和陪跑，不代替你读经。</li>
+          </ul>
+        </section>
+      </section>
+
+      <section class="layout">
+        <aside class="passages" aria-labelledby="passageTitle">
+          <h2 id="passageTitle">经文</h2>
+          <div class="passage-list" id="passageList"></div>
+        </aside>
+
+        <div class="content">
+          <section class="focus" aria-labelledby="selectedTitle">
+            <div>
+              <div class="focus-range" id="selectedRange"></div>
+              <h2 id="selectedTitle"></h2>
+            </div>
+            <div class="focus-art">
+              <img id="selectedImage" src="" alt="" />
+            </div>
+          </section>
+
+          <section class="steps" aria-label="OIA步骤">
+            <section class="step" data-step="observation" aria-labelledby="observationTitle">
+              <div class="step-head">
+                <div class="step-index">1</div>
+                <div>
+                  <h3 id="observationTitle">Observation</h3>
+                  <p class="step-lead">我看到了什么？</p>
+                </div>
+              </div>
+              <div class="step-grid">
+                <div class="prompt-panel">
+                  <div class="prompt-head">
+                    <strong>LLM 辅助命令</strong>
+                    <button class="copy-button" type="button" data-copy="observationPrompt">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      复制
+                    </button>
+                  </div>
+                  <pre class="prompt-text" id="observationPrompt"></pre>
+                </div>
+
+                <div class="response-panel">
+                  <h4>思考题</h4>
+                  <ul class="question-list" id="observationQuestions"></ul>
+                  <div class="field">
+                    <label for="observationNotes">观察记录</label>
+                    <textarea id="observationNotes" placeholder="把重复词、对比、关键动作、冲突点和转折写在这里。"></textarea>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="step" data-step="interpretation" aria-labelledby="interpretationTitle">
+              <div class="step-head">
+                <div class="step-index">2</div>
+                <div>
+                  <h3 id="interpretationTitle">Interpretation</h3>
+                  <p class="step-lead">这在当时意味着什么？</p>
+                </div>
+              </div>
+              <div class="step-grid">
+                <div class="prompt-panel">
+                  <div class="prompt-head">
+                    <strong>LLM 辅助命令</strong>
+                    <button class="copy-button" type="button" data-copy="interpretationPrompt">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      复制
+                    </button>
+                  </div>
+                  <pre class="prompt-text" id="interpretationPrompt"></pre>
+                </div>
+
+                <div class="response-panel">
+                  <h4>思考题</h4>
+                  <ul class="question-list" id="interpretationQuestions"></ul>
+                  <div class="field">
+                    <label for="interpretationNotes">解释记录</label>
+                    <textarea id="interpretationNotes" placeholder="把文化背景、叙事张力、作者安排和神的显明或沉默写在这里。"></textarea>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="step" data-step="application" aria-labelledby="applicationTitle">
+              <div class="step-head">
+                <div class="step-index">3</div>
+                <div>
+                  <h3 id="applicationTitle">Application</h3>
+                  <p class="step-lead">这对我意味着什么？</p>
+                </div>
+              </div>
+              <div class="step-grid">
+                <div class="prompt-panel">
+                  <div class="prompt-head">
+                    <strong>LLM 辅助命令</strong>
+                    <button class="copy-button" type="button" data-copy="applicationPrompt">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      复制
+                    </button>
+                  </div>
+                  <pre class="prompt-text" id="applicationPrompt"></pre>
+                </div>
+
+                <div class="response-panel">
+                  <h4>思考题</h4>
+                  <ul class="question-list" id="applicationQuestions"></ul>
+                  <div class="field">
+                    <label for="applicationNotes">应用记录</label>
+                    <textarea id="applicationNotes" placeholder="把你真正想逃开的处境、暴露出来的依赖和需要回应的地方写在这里。"></textarea>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const passages = [
+        {
+          id: "genesis-16",
+          title: "权力的诱惑与信心的危机",
+          range: "创世记 16:1-16",
+          image: "assets/passage-genesis-16-1.png",
+          oddity: "撒莱让夏甲替自己生子，以及亚伯兰在冲突中的沉默",
+          theology: "神在人用看似合法、合理、成熟的备用方案代替等候应许时，仍以主权寻找被伤害的边缘人",
+          thinking: {
+            observation: [
+              "谁先提出方案，谁真正承担了代价，谁始终保持沉默？",
+              "哪些动词和关系变化，把这件看似合理的安排一步步推向失控？",
+              "叙事在哪一刻从“解决问题”突然变成“制造伤害”？"
+            ],
+            interpretation: [
+              "在古近东文化里，这样的安排为什么会显得合理，甚至体面？",
+              "作者为什么没有急着评论对错，而是先让读者看见结果？",
+              "神为什么先向逃跑的夏甲显现，而不是先处理核心家庭的体面？"
+            ],
+            application: [
+              "当神的应许显得太慢，我最想启动哪一种“成熟方案”自己推进？",
+              "我的焦虑有没有把代价转嫁给更弱的人？",
+              "如果神先去寻找我故事里的夏甲，我最需要重新看见谁？"
+            ]
+          }
+        },
+        {
+          id: "genesis-37",
+          title: "被恩宠诅咒的家庭与隐藏的掌权者",
+          range: "创世记 37:1-24",
+          image: "assets/passage-genesis-37-1.png",
+          oddity: "彩衣、梦境叙述，以及父亲把约瑟派去寻找已经恨他的哥哥们",
+          theology: "神在看似缺席的家庭裂痕、偏爱和嫉妒中隐藏掌权，并把人的恶意纳入祂更大的拯救铺垫",
+          thinking: {
+            observation: [
+              "父亲、约瑟、哥哥们各自做了什么，使冲突一层层升级？",
+              "彩衣、梦境、寻找这些细节怎样反复加重张力？",
+              "从“看见他走来”到“把他丢进坑里”，叙事节奏如何突然收紧？"
+            ],
+            interpretation: [
+              "为什么这里没有神迹，也没有神说话，却仍让人感到叙事被掌控？",
+              "作者为什么不把约瑟写成完全无辜、完全成熟的人？",
+              "这场家庭暴力为何会成为后来拯救全家的反向铺垫？"
+            ],
+            application: [
+              "在关系里，我更像是不断炫耀优势的人，还是暗中累积嫉恨的人？",
+              "当神没有立刻解释时，我会不会把沉默误判成缺席？",
+              "有没有哪段痛苦，正在被神转化成我还看不见的铺垫？"
+            ]
+          }
+        },
+        {
+          id: "samuel-8",
+          title: "世俗体制的终结与真正的拯救者",
+          range: "撒母耳记上 8:1-22",
+          image: "assets/passage-samuel-8-1.png",
+          oddity: "百姓明知君王会奴役他们，却仍坚持说“我们定要一个王”",
+          theology: "神揭露人对可见体制和强权效率的迷恋，同时在背叛的废墟上预备真正拯救人的君王",
+          thinking: {
+            observation: [
+              "百姓想要什么，撒母耳在意什么，神又怎样描述这场请求？",
+              "“拿去”与“使你们作仆人”这类语言怎样层层加重警告？",
+              "明明已经听见代价，百姓为什么还是更想要一个看得见的王？"
+            ],
+            interpretation: [
+              "求王为什么不仅是制度选择，也是属灵意义上的拒绝？",
+              "神既然明确指出后果，为何仍然允许这件事发生？",
+              "作者怎样借政治叙事暴露人对安全感和效率的深层渴望？"
+            ],
+            application: [
+              "我最想依附哪一种系统来保证自己不会输：绩点、平台、关系网，还是成功模板？",
+              "明知它会收走自由，我为什么还是会说“我就是要”？",
+              "如果基督真是王，祂最会挑战我哪一种现代忠诚？"
+            ]
+          }
+        },
+        {
+          id: "kings-19",
+          title: "先知的抑郁症与神圣的微声",
+          range: "列王纪上 19:1-18",
+          image: "assets/passage-kings-19-1.png",
+          oddity: "属灵胜利之后的求死、神先照顾身体，以及神不在大风地震火中却在微声里",
+          theology: "神不按功利主义的胜败来衡量祂的仆人，而是在枯竭中以温柔、微声和隐藏的余民推进祂的工作",
+          thinking: {
+            observation: [
+              "以利亚从胜利到崩溃，中间发生了哪些具体动作和情绪转折？",
+              "神先做了什么，后做了什么，这个顺序有什么意味？",
+              "风、地震、火与微小声音之间形成了怎样强烈的对比？"
+            ],
+            interpretation: [
+              "为什么一个刚经历胜利的人，反而可能在下一刻彻底崩溃？",
+              "神为什么不先责备、讲道或催促，而是先让他睡觉吃饼？",
+              "“未曾向巴力屈膝的七千人”怎样纠正以利亚对历史的想象？"
+            ],
+            application: [
+              "我有没有把一次公开的成功，当成自己必须持续燃烧的证明？",
+              "当我崩溃时，我更想用效率掩盖软弱，还是允许神先照顾我的有限？",
+              "我能不能相信，神的工作也会在安静、缓慢、长期的地方推进？"
+            ]
+          }
+        },
+        {
+          id: "kings-5",
+          title: "国家的战时创伤与职场边缘人的神学反击",
+          range: "列王纪下 5:1-19",
+          image: "assets/passage-kings-5-1.png",
+          oddity: "真正的转机来自一个被掳的小女子，而乃缦又看不起约旦河这种拯救方式",
+          theology: "神常借卑微者的见证和反常识的方式拆毁权力傲慢，并显明恩典跨越国家、阶层和身份边界",
+          thinking: {
+            observation: [
+              "谁掌握权力，谁掌握信息，谁反而真正推动了拯救发生？",
+              "大人物的忙乱与小人物的一句话之间，形成了哪些鲜明对比？",
+              "乃缦从愤怒到顺服，叙事是怎样一步步推动他降卑的？"
+            ],
+            interpretation: [
+              "为什么作者要把最关键的话，放在一个无名小女子口中？",
+              "乃缦嫌弃约旦河，背后反映了怎样的文化傲慢和身份逻辑？",
+              "外邦元帅得洁净，在救赎历史里为什么如此重要？"
+            ],
+            application: [
+              "我是否只相信头衔、资源和系统，才能带来真正转机？",
+              "如果神借一个不起眼的人指出我的问题，我会不会先觉得被冒犯？",
+              "我最看不起的“约旦河”，会不会正是神邀请我降卑的地方？"
+            ]
+          }
+        }
+      ];
+
+      const stepKeys = ["observation", "interpretation", "application"];
+      const state = {
+        selectedId: passages[0].id
+      };
+
+      function getSelectedPassage() {
+        return passages.find((passage) => passage.id === state.selectedId) || passages[0];
+      }
+
+      function storageKey(step) {
+        return `oia-lite:${state.selectedId}:${step}`;
+      }
+
+      function promptTexts(passage) {
+        return {
+          observation: `我正在对《${passage.range}》进行归纳式查经。请不要给我任何神学结论和应用。请帮我梳理出这段经文中所有的对比关系、频繁出现的希伯来文学重复词，以及情节发展中的“突变/反转点”。请用 Markdown 表格呈现。`,
+          interpretation: `作为古近东历史与希伯来叙事文学专家，请帮我解释《${passage.range}》中“${passage.oddity}”在当时的文化背景下意味着什么？并请分析，作者这样写，是如何打破当时读者的预期的？请注意，严禁给出鸡汤式的道德说教，请从神的主权和救赎历史（预表论）的视角进行深度解析。`,
+          application: `我已经理解了这段经文的核心神学是：“${passage.theology}”。现在，请帮我将这个神学核心，转化为当代大学生的实际生活隐喻（例如：面对毕业焦虑、绩点内卷、原生家庭冲突、对未来的巨物恐惧等）。请提供 3 个扎心、深刻、拒绝教条主义的追问，引发我的反思。`
+        };
+      }
+
+      function renderPassageButtons() {
+        const list = document.getElementById("passageList");
+        list.innerHTML = "";
+
+        passages.forEach((passage) => {
+          const button = document.createElement("button");
+          button.className = "passage-button";
+          button.type = "button";
+          button.dataset.id = passage.id;
+          button.setAttribute("aria-pressed", String(passage.id === state.selectedId));
+          button.innerHTML = `
+            <div class="thumb"><img src="${passage.image}" alt="${passage.title}插图" /></div>
+            <div>
+              <span class="passage-title">${passage.title}</span>
+              <span class="passage-range">${passage.range}</span>
+            </div>
+          `;
+          list.appendChild(button);
+        });
+      }
+
+      function renderSelectedPassage() {
+        const passage = getSelectedPassage();
+        document.getElementById("selectedRange").textContent = passage.range;
+        document.getElementById("selectedTitle").textContent = passage.title;
+
+        const selectedImage = document.getElementById("selectedImage");
+        selectedImage.src = passage.image;
+        selectedImage.alt = `${passage.title}插图`;
+
+        const prompts = promptTexts(passage);
+        document.getElementById("observationPrompt").textContent = prompts.observation;
+        document.getElementById("interpretationPrompt").textContent = prompts.interpretation;
+        document.getElementById("applicationPrompt").textContent = prompts.application;
+
+        stepKeys.forEach((step) => {
+          const list = document.getElementById(`${step}Questions`);
+          list.innerHTML = "";
+          passage.thinking[step].forEach((question) => {
+            const item = document.createElement("li");
+            item.textContent = question;
+            list.appendChild(item);
+          });
+        });
+      }
+
+      function loadNotes() {
+        stepKeys.forEach((step) => {
+          const field = document.getElementById(`${step}Notes`);
+          field.value = localStorage.getItem(storageKey(step)) || "";
+        });
+      }
+
+      function bindNotes() {
+        stepKeys.forEach((step) => {
+          const field = document.getElementById(`${step}Notes`);
+          field.addEventListener("input", () => {
+            localStorage.setItem(storageKey(step), field.value);
+          });
+        });
+      }
+
+      function switchPassage(id) {
+        state.selectedId = id;
+        renderPassageButtons();
+        renderSelectedPassage();
+        loadNotes();
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2000);
+      }
+
+      async function copyPrompt(id) {
+        const text = document.getElementById(id).textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("提示词已复制");
+        } catch (error) {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand("copy");
+          helper.remove();
+          showToast("提示词已复制");
+        }
+      }
+
+      document.getElementById("passageList").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-id]");
+        if (!button) return;
+        switchPassage(button.dataset.id);
+      });
+
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        button.addEventListener("click", () => copyPrompt(button.dataset.copy));
+      });
+
+      document.getElementById("printPage").addEventListener("click", () => window.print());
+
+      renderPassageButtons();
+      renderSelectedPassage();
+      loadNotes();
+      bindNotes();
+    </script>
+  </body>
+</html>
